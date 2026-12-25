@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আসলি (Asli) — AI Copilot for Bangladeshi Small Sellers</title>
+<meta name="description" content="Asli: on-device AI that checks whether your design is truly original, then writes your Bengali product listing, suggests a price and makes a poster. No account, no server, no cost. Built for SLAY HACKS 2026.">
+<link rel="stylesheet" href="asli.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="logo">আসলি <span>ASLI</span></div>
+    <h1>আসল ডিজাইন, আসল বিক্রি।</h1>
+    <p class="tagline">বাংলাদেশের ছোট দোকানদারের AI সহকারী — ডিজাইন আসল কিনা যাচাই করে, বাংলায় লিস্টিং লেখে, দাম ঠিক করে, পোস্টার বানায়।</p>
+    <p class="badges">
+      <span class="badge">🔒 ১০০% অন-ডিভাইস AI</span>
+      <span class="badge">🆓 কোনো অ্যাকাউন্ট নয়, কোনো খরচ নয়</span>
+      <span class="badge">🗣️ বাংলা ভয়েস + টেক্সট</span>
+    </p>
+    <p class="hack-badge">Built for SLAY HACKS 2026 — Global AI Hackathon</p>
+  </div>
+</header>
+
+<main>
+  <section class="how">
+    <h2>কীভাবে কাজ করে</h2>
+    <ol class="steps">
+      <li><b>১. বলুন বা লিখুন</b> — পণ্যের বর্ণনা বাংলায় বলুন (ভয়েস) বা লিখুন।</li>
+      <li><b>২. ডিজাইন যাচাই করুন</b> — ছবি আপলোড করলে AI বলে দেবে ডিজাইনটা আসল কিনা।</li>
+      <li><b>৩. লিস্টিং পান</b> — বাংলা + ইংরেজি লিস্টিং, হ্যাশট্যাগ, দামের পরামর্শ আর পোস্টার — এক ক্লিকে।</li>
+    </ol>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="card" id="step1">
+    <h2>১ · পণ্যের বর্ণনা <span class="en">Describe your product</span></h2>
+    <p class="hint">যেমন: “লাল সুতি থ্রি-পিস, হাতের কাজ, দাম ৬৫০ টাকা” — বলুন বা লিখুন।</p>
+    <div class="row">
+      <button id="btn-voice" class="btn btn-primary">🎤 ভয়েসে বলুন</button>
+      <button id="btn-stop-voice" class="btn" disabled>⏹️ থামান</button>
+      <span id="voice-status" class="status"></span>
+    </div>
+    <textarea id="input-desc" rows="3" placeholder="এখানে লিখুন… যেমন: নীল জর্জেট শাড়ি, ব্লক প্রিন্ট, ১২০০ টাকা"></textarea>
+    <div class="chips">
+      <span class="chip-label">উদাহরণ:</span>
+      <button class="chip" data-ex="লাল সুতি থ্রি-পিস, হাতের কাজ, দাম ৬৫০ টাকা">🔴 লাল থ্রি-পিস</button>
+      <button class="chip" data-ex="নীল জর্জেট শাড়ি, ব্লক প্রিন্ট, দাম ১২০০ টাকা">🔵 নীল শাড়ি</button>
+      <button class="chip" data-ex="কালো কটন টি-শার্ট, প্রিন্ট, দাম ৪৫০ টাকা">⚫ কালো টি-শার্ট</button>
+    </div>
+    <div id="transcript-box" class="transcript hidden">
+      <b>ভয়েস থেকে পাওয়া লেখা (যাচাই করে ঠিক করুন):</b>
+      <p id="transcript-text"></p>
+    </div>
+    <button id="btn-analyze" class="btn btn-primary">✨ লিস্টিং বানান</button>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="step2">
+    <h2>২ · ডিজাইন আসল কিনা যাচাই <span class="en">Originality check (optional)</span></h2>
+    <p class="hint">ডিজাইনের ছবি আপলোড করুন — AI (CLIP) ছবিটাকে সাধারণ স্টক মোটিফের লাইব্রেরি আর আপনার আগের ডিজাইনের সঙ্গে মিলিয়ে দেখবে। <b>সীমা:</b> এটি পুরো ইন্টারনেটের সঙ্গে মিলায় না — লাইব্রেরির সাধারণ মোটিফ + আপনার নিজের ডিজাইনের সঙ্গে মিলায়।</p>
+    <div class="row">
+      <label class="btn btn-secondary">📷 ডিজাইনের ছবি বেছে নিন
+        <input type="file" id="input-image" accept="image/*" hidden>
+      </label>
+      <span id="image-status" class="status"></span>
+    </div>
+    <div class="preview-row">
+      <img id="img-preview" class="hidden" alt="Design preview">
+      <div id="verdict" class="verdict hidden"></div>
+    </div>
+    <div id="my-designs" class="my-designs hidden">
+      <b>আপনার আগের ডিজাইন (এই ব্রাউজারে সংরক্ষিত):</b>
+      <ul id="my-designs-list"></ul>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card hidden" id="step3">
+    <h2>৩ · আপনার লিস্টিং <span class="en">Your listing</span></h2>
+    <div class="entities" id="entities"></div>
+
+    <h3>🇧🇩 বাংলা লিস্টিং</h3>
+    <div class="output" id="out-bn"></div>
+    <button class="btn btn-small" data-copy="out-bn">📋 কপি করুন</button>
+
+    <h3>🇬🇧 English listing</h3>
+    <div class="output" id="out-en"></div>
+    <button class="btn btn-small" data-copy="out-en">📋 Copy</button>
+
+    <h3># হ্যাশট্যাগ</h3>
+    <div class="output" id="out-tags"></div>
+    <button class="btn btn-small" data-copy="out-tags">📋 কপি করুন</button>
+
+    <h3>💰 দামের পরামর্শ <span class="en">Price advisor</span></h3>
+    <div class="output" id="out-price"></div>
+
+    <h3>🖼️ পোস্টার <span class="en">Poster</span></h3>
+    <div class="row">
+      <input type="text" id="input-shop" placeholder="দোকানের নাম (যেমন: আমার দোকান)" value="আমার দোকান">
+      <button id="btn-poster" class="btn btn-primary">🎨 পোস্টার বানান</button>
+      <a id="link-poster" class="btn hidden" download="asli-poster.png">⬇️ পোস্টার ডাউনলোড</a>
+    </div>
+    <canvas id="poster-canvas" width="1080" height="1350" class="hidden"></canvas>
+    <p class="hint">পণ্যের রঙের সঙ্গে মানানসই আকর্ষণীয় ট্যাগলাইন:</p>
+    <div class="row">
+      <button id="btn-polish" class="btn">✨ ট্যাগলাইন বানান</button>
+      <span id="polish-status" class="status"></span>
+    </div>
+    <div id="out-polish" class="output hidden"></div>
+  </section>
+
+  <section class="card about">
+    <h2>এটা কীভাবে বানানো <span class="en">How it works (for judges)</span></h2>
+    <ul>
+      <li><b>ভয়েস → লেখা:</b> Whisper-tiny (ONNX, Transformers.js) ব্রাউজারেই বাংলা ভয়েস শোনে; রোমান বাংলা → বাংলা লিপিতে রূপান্তর আমাদের নিজস্ব ডিকশনারি দিয়ে।</li>
+      <li><b>ডিজাইন যাচাই:</b> CLIP ViT-B/32 ইমেজ এমবেডিং (৫১২-মাত্রা) — আপলোড করা ডিজাইনকে সাধারণ মোটিফ লাইব্রেরি ও আপনার আগের ডিজাইনের সঙ্গে কোসাইন সিমিলারিটি দিয়ে মেলানো হয়। থ্রেশহোল্ড বাস্তব পরীক্ষায় ক্যালিব্রেট করা (হুবহু কপি ১.০০০, সামান্য বদল ০.৯৮৯, ভিন্ন ছবি ~০.৫৪)।</li>
+      <li><b>লিস্টিং:</b> বাংলা এনটিটি এক্সট্রাকশন (পণ্য, রঙ, কাপড়, কাজ, দাম) + স্ট্রাকচার্ড জেনারেটর; ট্যাগলাইন রঙের সঙ্গে মানানসই কিউরেটেড ব্যাংক থেকে।</li>
+      <li><b>দাম:</b> বাংলাদেশের মার্কেটপ্লেসের বাস্তব দামের ব্যান্ড (উৎসসহ) + বিকাশ ফি ও ডেলিভারি খরচ ধরে লাভের হিসাব।</li>
+      <li><b>গোপনীয়তা:</b> সব AI আপনার ব্রাউজারেই চলে — ছবি বা ভয়েস কোথাও আপলোড হয় না, কোনো অ্যাকাউন্ট লাগে না, কোনো খরচ নেই।</li>
+    </ul>
+    <p class="credit">Built by MD Rajib Hossen's team (Muse, AI assistant) for SLAY HACKS 2026. Original work; models: Whisper-tiny, CLIP ViT-B/32 (all open weights, via Transformers.js).</p>
+  </section>
+</main>
+
+<footer>
+  <p>আসলি (Asli) · SLAY HACKS 2026 · <a href="https://github.com/rajibkhan7307/asli-bangla-seller-copilot">GitHub</a> · <a href="https://slayy-hacks.devpost.com/">Devpost</a></p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
